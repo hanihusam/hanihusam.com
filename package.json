@@ -76,7 +76,7 @@
     "prisma": "^7.10.0",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
-    "react-router": "^8.3.0",
+    "react-router": "^8.5.1",
     "reading-time": "^1.5.0",
     "rehype-autolink-headings": "^7.1.0",
     "rehype-pretty-code": "^0.14.0",
