@@ -41,6 +41,18 @@
 		animation-name: tooltipFadeOut;
 	}
 
+	/* Reduced motion: no slide, but a short fade instead of a hard pop. */
+	@media (prefers-reduced-motion: reduce) {
+		.TooltipContent[data-state='delayed-open'] {
+			animation-name: opacityIn;
+			animation-duration: var(--duration-fade);
+		}
+		.TooltipContent[data-state='closed'] {
+			animation-name: opacityOut;
+			animation-duration: var(--duration-fade);
+		}
+	}
+
 	@keyframes slideDownAndFade {
 		from {
 			opacity: 0;

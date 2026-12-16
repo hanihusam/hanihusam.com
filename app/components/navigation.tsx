@@ -1,18 +1,14 @@
 import { SubstackLogo } from '@/components/writing/substack-logo'
 import { useFloatingNavigationMotion } from '@/hooks/useFloatingNavigationMotion'
 import { useIsomorphicLayoutEffect } from '@/utils/helpers'
-import {
-	DURATION_BASE,
-	DURATION_FAST,
-	EASE_HOVER,
-	EASE_IN_OUT_QUART,
-} from '@/utils/motion'
+import { DURATION_FAST, EASE_HOVER, SPRING_SETTLE } from '@/utils/motion'
 
 import { ExternalNavigationItem } from './ui/external-navigation-item'
 import NavigationItem from './ui/navigation-item'
 import ThemeSwitcher from './ui/theme-switcher'
 
 import { HouseIcon, WrenchIcon, UserCircleIcon } from '@phosphor-icons/react'
+import { Provider as TooltipProvider } from '@radix-ui/react-tooltip'
 import {
 	animate,
 	motion,
@@ -22,7 +18,12 @@ import {
 	type PanInfo,
 } from 'motion/react'
 import * as React from 'react'
-import { useLocation, matchPath, useNavigate } from 'react-router'
+import {
+	useLocation,
+	matchPath,
+	useNavigate,
+	useNavigation,
+} from 'react-router'
 import { clsxm } from '@/utils/clsxm'
 
 const routeLinks = [
@@ -89,7 +90,11 @@ function getIndicatorDragState(value: number) {
 }
 
 export function Navigation() {
-	const { pathname } = useLocation()
+	const location = useLocation()
+	const navigation = useNavigation()
+	// Follow the pending route, not the rendered one, so the indicator moves on
+	// click instead of waiting for the next page's loader.
+	const pathname = navigation.location?.pathname ?? location.pathname
 	const navigate = useNavigate()
 	const shouldReduceMotion = useReducedMotion()
 	const { minimized, reason, expand } = useFloatingNavigationMotion()
@@ -125,11 +130,13 @@ export function Navigation() {
 			return
 		}
 
-		const isInteraction = reason === 'interaction'
-		const controls = animate(navigationScale, target, {
-			duration: isInteraction ? DURATION_FAST : DURATION_BASE,
-			ease: isInteraction ? EASE_HOVER : EASE_IN_OUT_QUART,
-		})
+		const controls = animate(
+			navigationScale,
+			target,
+			reason === 'interaction'
+				? { duration: DURATION_FAST, ease: EASE_HOVER }
+				: SPRING_SETTLE,
+		)
 		return () => controls.stop()
 	}, [minimized, navigationScale, reason, shouldReduceMotion])
 
@@ -194,10 +201,7 @@ export function Navigation() {
 			return
 		}
 
-		const controls = animate(indicatorX, target, {
-			duration: DURATION_BASE,
-			ease: EASE_IN_OUT_QUART,
-		})
+		const controls = animate(indicatorX, target, SPRING_SETTLE)
 		return () => controls.stop()
 	}, [activeIndex, indicatorX, settleIndicatorPresence, shouldReduceMotion])
 
@@ -413,67 +417,72 @@ export function Navigation() {
 				transformOrigin: '50% 100%',
 			}}
 			data-state={minimized ? 'minimized' : 'expanded'}
-			className="fixed inset-x-0 bottom-8 z-20 mx-auto flex w-fit items-center rounded-md border border-(--border-primary) bg-(--surface-primary) shadow-lg transition-colors"
+			className="fixed inset-x-0 bottom-8 z-20 mx-auto flex w-fit items-center rounded-md border border-(--border-primary) bg-(--surface-primary) shadow-lg"
 		>
-			<div className="flex items-center p-1">
-				<nav aria-label="Primary">
-					<motion.div
-						ref={primaryTrackRef}
-						onPointerDown={handlePointerDown}
-						onPointerUp={handlePointerUp}
-						onPointerCancel={handlePointerCancel}
-						onPanStart={handlePanStart}
-						onPan={handlePan}
-						onPanEnd={handlePanEnd}
-						onClickCapture={handleClickCapture}
-						className="relative flex touch-pan-y"
-					>
-						<span
-							aria-hidden
-							className="pointer-events-none absolute -inset-y-1 -right-0.75 -left-0.75 overflow-hidden rounded-md"
+			{/* One provider for every nav tooltip: once one is open, moving to a
+			    neighbour opens its tooltip instantly instead of replaying the delay. */}
+			<TooltipProvider delayDuration={100} skipDelayDuration={300}>
+				<div className="flex items-center p-1">
+					<nav aria-label="Primary">
+						<motion.div
+							ref={primaryTrackRef}
+							onPointerDown={handlePointerDown}
+							onPointerUp={handlePointerUp}
+							onPointerCancel={handlePointerCancel}
+							onPanStart={handlePanStart}
+							onPan={handlePan}
+							onPanEnd={handlePanEnd}
+							onClickCapture={handleClickCapture}
+							className="relative flex touch-pan-y"
 						>
-							<motion.span
-								data-navigation-indicator
-								style={{
-									transform: indicatorTransform,
-									transformOrigin: indicatorTransformOrigin,
-									borderRadius: 6,
-								}}
-								className={clsxm(
-									'absolute top-1 left-0.75 size-10',
-									'bg-(--nav-item-surface-active)',
-									activeIndex === -1 && 'opacity-0',
-								)}
-							/>
-						</span>
-						{routeLinks.map((link) => (
-							<NavigationItem
-								key={link.href}
-								href={link.href}
-								label={link.label}
+							<span
+								aria-hidden
+								className="pointer-events-none absolute -inset-y-1 -right-0.75 -left-0.75 overflow-hidden rounded-md"
 							>
-								<link.icon className="size-5" />
-							</NavigationItem>
-						))}
-					</motion.div>
-				</nav>
+								<motion.span
+									data-navigation-indicator
+									style={{
+										transform: indicatorTransform,
+										transformOrigin: indicatorTransformOrigin,
+										borderRadius: 6,
+									}}
+									className={clsxm(
+										'absolute top-1 left-0.75 size-10',
+										'bg-(--nav-item-surface-active)',
+										activeIndex === -1 && 'opacity-0',
+									)}
+								/>
+							</span>
+							{routeLinks.map((link) => (
+								<NavigationItem
+									key={link.href}
+									href={link.href}
+									label={link.label}
+								>
+									<link.icon className="size-5" />
+								</NavigationItem>
+							))}
+						</motion.div>
+					</nav>
 
-				<div
-					aria-hidden
-					className="mx-1 h-10 w-px bg-(--border-primary) transition-colors"
-				/>
+					<div aria-hidden className="mx-1 h-10 w-px bg-(--border-primary)" />
 
-				<div role="group" aria-label="Utilities" className="flex items-center">
-					<ExternalNavigationItem
-						href={substackLink.href}
-						label={substackLink.label}
+					<div
+						role="group"
+						aria-label="Utilities"
+						className="flex items-center"
 					>
-						<substackLink.icon aria-hidden className="size-5" />
-					</ExternalNavigationItem>
+						<ExternalNavigationItem
+							href={substackLink.href}
+							label={substackLink.label}
+						>
+							<substackLink.icon aria-hidden className="size-5" />
+						</ExternalNavigationItem>
 
-					<ThemeSwitcher />
+						<ThemeSwitcher />
+					</div>
 				</div>
-			</div>
+			</TooltipProvider>
 		</motion.div>
 	)
 }

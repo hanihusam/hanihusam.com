@@ -15,7 +15,6 @@ import { getUrl } from '@/utils/helpers'
 import { getContentMdxListItems } from '@/utils/mdx.server'
 import { useUpdateQueryStringValueWithoutNavigation } from '@/utils/misc'
 import { getRootRequestInfo, getSocialMetas } from '@/utils/seo'
-import { STAGGER_STEP } from '@/utils/motion'
 import { getServerTimeHeader } from '@/utils/timing.server'
 
 import { getPageSocialImage } from '@/og/social-images.server'
@@ -182,7 +181,7 @@ export default function WorksIndex({ loaderData }: Route.ComponentProps) {
 									key={project.slug}
 									layout
 									transition={{
-										default: { ...CARD_SPRING, delay: idx * STAGGER_STEP },
+										default: CARD_SPRING,
 										layout: CARD_SPRING,
 									}}
 									// Reveal is pinned visible under reduced motion, so an exit

@@ -1,24 +1,11 @@
 import { Grid } from '@/components/grid'
 import { Display, Text } from '@/components/typography'
 import { DotGrid } from '@/components/ui/dot-grid'
-import { useEntrance } from '@/hooks/useEntrance'
-import { EASE_OUT_QUART } from '@/utils/motion'
-
-import { motion } from 'motion/react'
 
 export function AboutHero() {
-	// Staggered entrance on first mount; SSR, no-JS and reduced-motion handling
-	// live in useEntrance.
-	const { enter, fadeUp } = useEntrance()
-
-	// Avatar slides in from the right. The transform lives on this wrapper, not on
-	// the box below — that box uses responsive Tailwind `translate-x-*` utilities
-	// which Motion's inline transform would otherwise clobber.
-	const slideInFromRight = enter(
-		{ opacity: 0, x: 48 },
-		{ duration: 0.6, ease: EASE_OUT_QUART },
-	)
-
+	// Entrances are CSS (app.css) so they play from first paint without waiting
+	// on hydration. The avatar's slide lives on its wrapper, not on the box
+	// below, which positions itself with responsive `translate-x-*` utilities.
 	return (
 		<Grid as="section" className="relative pt-40 md:pb-16 lg:pb-40">
 			<DotGrid
@@ -30,7 +17,7 @@ export function AboutHero() {
 
 			<div className="relative col-span-full flex items-end">
 				{/* Floating cutout avatar over a tinted square */}
-				<motion.div {...slideInFromRight} className="absolute top-0 right-0">
+				<div className="entrance-slide-in absolute top-0 right-0">
 					<div className="relative flex aspect-square w-100 translate-x-[28%] -translate-y-1/3 items-center justify-center overflow-visible rounded-2xl border-(--border-primary) bg-sky-50 md:translate-x-[40%] md:translate-y-0 lg:translate-x-0 dark:bg-sky-900">
 						<img
 							src="/images/avatar-side-512.webp"
@@ -42,16 +29,16 @@ export function AboutHero() {
 							className="absolute top-1/2 left-1/2 flex max-w-none shrink-0 -translate-x-1/2 -translate-y-1/2"
 						/>
 					</div>
-				</motion.div>
+				</div>
 
 				<div className="relative z-1 mt-82 flex flex-col gap-6 md:gap-12">
-					<motion.div {...fadeUp(0)}>
+					<div className="entrance-fade-up">
 						<Display>Hi there! I&apos;m Han.</Display>
-					</motion.div>
+					</div>
 
-					<motion.div
-						{...fadeUp(1)}
-						className="flex flex-col gap-4 md:max-w-[60%]"
+					<div
+						className="entrance-fade-up flex flex-col gap-4 md:max-w-[60%]"
+						style={{ '--entrance-step': 1 } as React.CSSProperties}
 					>
 						<Text variant="lead" as="p">
 							I started building on the web in 2018 and haven&apos;t stopped
@@ -74,7 +61,7 @@ export function AboutHero() {
 							, a studio specializing in layout and deck templates, from
 							Yogyakarta, Indonesia.
 						</Text>
-					</motion.div>
+					</div>
 				</div>
 			</div>
 		</Grid>

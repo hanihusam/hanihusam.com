@@ -30,7 +30,7 @@ type RevealProps = HTMLMotionProps<'div'> & {
  * is ever hidden from motion-sensitive users.
  * `initial` stays unconditional so server and client markup match, and
  * `data-entrance` lets CSS show the server HTML under reduced motion and with
- * JS disabled (see useEntrance).
+ * JS disabled (see no-script.css).
  */
 function Reveal({
 	variant = 'rise',

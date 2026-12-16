@@ -32,12 +32,7 @@ export function ProjectSection({
 			<Spacer size="lg" />
 			<Grid className="gap-y-8">
 				{posts.map((project, idx) => (
-					<Reveal
-						key={project.slug}
-						variant="stagger"
-						index={idx}
-						className="col-span-full"
-					>
+					<Reveal key={project.slug} className="col-span-full">
 						<ProjectCard
 							className={clsxm({ 'lg:flex-row-reverse': idx % 2 === 0 })}
 							project={project}
