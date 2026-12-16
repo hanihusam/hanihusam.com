@@ -281,10 +281,21 @@ function App({
 		<Document nonce={nonce} theme={theme} paper={paper} env={data.ENV}>
 			<LayoutRoot surface={surface}>
 				<FloatingNavigationMotionProvider>
+					<a
+						href="#main"
+						className="fixed top-4 left-4 z-50 -translate-y-[calc(100%+2rem)] rounded-md bg-(--surface-primary) px-4 py-3 font-medium text-(--text-link) shadow-lg focus:translate-y-0"
+					>
+						Skip to content
+					</a>
 					<TopBlurOverlay />
-					<PageTransition />
-					{chrome ? <Footer /> : null}
+					{/* The nav is fixed to the bottom of the viewport, but it comes first
+					    in the DOM so keyboard and screen-reader users reach it before
+					    the page, not after the footer. */}
 					{chrome ? <Navigation /> : null}
+					<main id="main" className="flex grow flex-col">
+						<PageTransition />
+					</main>
+					{chrome ? <Footer /> : null}
 				</FloatingNavigationMotionProvider>
 			</LayoutRoot>
 		</Document>
@@ -326,9 +337,25 @@ export function ErrorBoundary() {
 								Something went wrong
 							</h1>
 							<p className="text-(--text-overline)">
-								Sorry about that. Please try again later.
+								Sorry about that. Reloading usually fixes it.
 							</p>
-							{errorMessage ? (
+							<div className="flex flex-wrap gap-3">
+								<a
+									href={
+										typeof window === 'undefined' ? '/' : window.location.href
+									}
+									className="rounded-md bg-(--btn-primary-bg) px-4 py-3 font-medium text-(--btn-primary-text) hover:bg-(--btn-primary-bg-hover)"
+								>
+									Reload
+								</a>
+								<a
+									href="/"
+									className="rounded-md border border-(--border-default) px-4 py-3 font-medium text-(--btn-ghost-text) hover:bg-(--btn-ghost-bg-hover)"
+								>
+									Go home
+								</a>
+							</div>
+							{import.meta.env.DEV && errorMessage ? (
 								<pre className="max-w-full overflow-auto text-sm text-(--text-caption)">
 									{errorMessage}
 								</pre>

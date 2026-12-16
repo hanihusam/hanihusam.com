@@ -18,7 +18,7 @@ export function ResumePage({ variant }: { variant: ResumeVariant }) {
 		<>
 			<Hairlines />
 			<div className="relative w-full px-8">
-				<main className="mx-auto w-full max-w-(--container-site)">
+				<div className="mx-auto w-full max-w-(--container-site)">
 					<ResumeHeader variant={variant} />
 					<ResumeHighlights />
 					<ExperienceSection />
@@ -26,7 +26,7 @@ export function ResumePage({ variant }: { variant: ResumeVariant }) {
 					<SkillsSection />
 					<EducationSection />
 					<ResumeClosing variant={variant} />
-				</main>
+				</div>
 			</div>
 			{variant === 'site' ? <div aria-hidden className="h-20" /> : null}
 		</>

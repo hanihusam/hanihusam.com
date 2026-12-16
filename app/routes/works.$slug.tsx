@@ -242,7 +242,7 @@ export default function WorksSlug({ loaderData }: Route.ComponentProps) {
 		: []
 
 	return (
-		<main className="relative grow overflow-x-clip">
+		<div className="relative grow overflow-x-clip">
 			<DotGrid
 				color="sunset"
 				rows={8}
@@ -376,6 +376,6 @@ export default function WorksSlug({ loaderData }: Route.ComponentProps) {
 			/>
 
 			<Spacer size="sm" />
-		</main>
+		</div>
 	)
 }

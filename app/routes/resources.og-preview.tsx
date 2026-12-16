@@ -120,7 +120,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 
 export default function OgPreview({ loaderData }: Route.ComponentProps) {
 	return (
-		<main
+		<div
 			style={{
 				fontFamily: 'ui-sans-serif, system-ui, sans-serif',
 				background: '#111',
@@ -174,6 +174,6 @@ export default function OgPreview({ loaderData }: Route.ComponentProps) {
 					</figure>
 				))}
 			</div>
-		</main>
+		</div>
 	)
 }

@@ -725,7 +725,9 @@ pre {
 	transition: background-size var(--duration-base) var(--ease-hover);
 }
 
-.prose :where(h1, h2, h3, h4):hover {
-	background-size: 100% 2px;
+@media (hover: hover) and (pointer: fine) {
+	.prose :where(h1, h2, h3, h4):hover {
+		background-size: 100% 2px;
+	}
 }
 /* #endregion  /**======== Hash Anchor =========== */

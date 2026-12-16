@@ -3,6 +3,16 @@
 @plugin '@tailwindcss/typography';
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* One focus indicator for every interactive element, in the brand colour
+   (3:1+ on every surface). In the base layer so a component can still swap in
+   its own treatment with a utility. */
+@layer base {
+	:focus-visible {
+		outline: 2px solid var(--border-focus);
+		outline-offset: 2px;
+	}
+}
+
 @layer components {
 	.TooltipContent {
 		border-radius: var(--radius-md);
@@ -18,19 +28,18 @@
 		animation-timing-function: var(--ease-out-expo);
 		will-change: transform, opacity;
 	}
+	/* Follows the site theme, like the label's `dark:` text colour. Gating this
+	   on prefers-color-scheme left dark-on-dark labels for anyone who picked
+	   the dark theme on a light OS. */
 	.dark .TooltipContent {
-		@media (prefers-color-scheme: dark) {
-			background-color: var(--color-neutral-50);
-		}
+		background-color: var(--color-neutral-50);
 	}
 
 	.TooltipArrow {
 		fill: var(--color-neutral-950);
 	}
 	.dark .TooltipArrow {
-		@media (prefers-color-scheme: dark) {
-			fill: var(--color-neutral-50);
-		}
+		fill: var(--color-neutral-50);
 	}
 	.TooltipContent[data-state='delayed-open'][data-side='top'] {
 		animation-name: slideDownAndFade;

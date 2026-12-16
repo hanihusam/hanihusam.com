@@ -114,6 +114,7 @@ export function ProjectCard({ project, className }: ProjectCardProps) {
 						iconRight={<ArrowRightIcon />}
 					>
 						View Project
+						<span className="sr-only">: {project.title}</span>
 					</ButtonLink>
 					<div className="flex items-center gap-4">
 						{project.github ? (
@@ -125,6 +126,10 @@ export function ProjectCard({ project, className }: ProjectCardProps) {
 							>
 								<SiGithub size={16} />
 								Repository
+								<span className="sr-only">
+									{' '}
+									for {project.title} (opens in a new tab)
+								</span>
 							</a>
 						) : null}
 						{project.link ? (
@@ -136,6 +141,10 @@ export function ProjectCard({ project, className }: ProjectCardProps) {
 							>
 								<LinkIcon className="size-4" />
 								Open Live Site
+								<span className="sr-only">
+									{' '}
+									for {project.title} (opens in a new tab)
+								</span>
 							</a>
 						) : null}
 					</div>

@@ -44,10 +44,11 @@ export function HeroSection() {
 							/>
 							<Text variant="label">Open to freelance & contract work</Text>
 						</div>
-						<Display id="heroDisplay">
+						<Display id="heroDisplay" aria-label={displayText}>
 							{displayText.split('').map((char, i) => (
 								<span
 									key={i}
+									aria-hidden
 									className="inline-block whitespace-pre"
 									style={{ '--index': i } as React.CSSProperties}
 								>
@@ -72,7 +73,7 @@ export function HeroSection() {
 						className="entrance-fade-up flex w-full flex-col gap-y-4 md:ml-auto md:w-90 lg:w-100"
 						style={{ '--entrance-step': 1 } as React.CSSProperties}
 					>
-						<H3 className="text-(--text-paragraph)">
+						<H3 as="h2" className="text-(--text-paragraph)">
 							A Frontend & UI Engineer based in Yogyakarta, Indonesia.
 						</H3>
 						<Text variant="lead">

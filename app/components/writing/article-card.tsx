@@ -67,10 +67,17 @@ function ArticleCard({
 						.filter(Boolean)
 						.join(' — ')}
 				</Text>
-				<H4 className="mt-2">{title}</H4>
+				<H4 as="h3" className="mt-2">
+					{title}
+					<span className="sr-only"> (opens in a new tab)</span>
+				</H4>
 			</AnchorOrLink>
 
-			<ClipboardCopyButton value={url} className="absolute top-6 left-6 z-10" />
+			<ClipboardCopyButton
+				value={url}
+				label={`Copy link to ${title}`}
+				className="absolute top-6 left-6 z-10"
+			/>
 		</div>
 	)
 }

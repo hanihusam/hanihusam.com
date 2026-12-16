@@ -1,9 +1,12 @@
 import * as React from 'react'
 
+import { Grid } from '@/components/grid'
 import { HeroSection } from '@/components/home/hero-section'
 import { ProjectSection } from '@/components/home/project-section'
 import { SubstackSection } from '@/components/home/substack-section'
 import { Spacer } from '@/components/spacer'
+import { H1, Paragraph } from '@/components/typography'
+import { Button, ButtonLink } from '@/components/ui/button'
 import { CallToAction } from '@/components/works/cta-section'
 import { getUrl } from '@/utils/helpers'
 import { getContentMdxListItems } from '@/utils/mdx.server'
@@ -98,8 +101,20 @@ export default function IndexRoute({ loaderData }: Route.ComponentProps) {
 
 export function ErrorBoundary() {
 	return (
-		<div className="error-container">
-			Something unexpected went wrong. Sorry about that.
-		</div>
+		<Grid className="min-h-svh content-center py-32">
+			<div className="col-span-full flex flex-col items-start gap-6">
+				<H1>Something went wrong</H1>
+				<Paragraph prose={false}>
+					This page didn't load. Reloading usually fixes it, and the projects
+					are one click away.
+				</Paragraph>
+				<div className="flex flex-wrap gap-3">
+					<Button onClick={() => window.location.reload()}>Reload</Button>
+					<ButtonLink to="/works" variant="ghost">
+						See projects
+					</ButtonLink>
+				</div>
+			</div>
+		</Grid>
 	)
 }

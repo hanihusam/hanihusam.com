@@ -22,7 +22,18 @@ export function ProjectSection({
 	cta,
 	posts,
 }: ProjectSectionProps) {
-	if (posts.length === 0) return null
+	// No featured projects resolved (renamed slug, content fetch failure): keep
+	// the section and its link so the home page never silently loses the work.
+	if (posts.length === 0) {
+		return (
+			<Header
+				title={title}
+				subTitle="Case studies live on the projects page."
+				cta={cta}
+				ctaUrl="/works"
+			/>
+		)
+	}
 
 	return (
 		<>

@@ -64,7 +64,7 @@ export function WorkTocDrawer({
 							transform: triggerTransform,
 							transformOrigin: '100% 100%',
 						}}
-						className="grid size-[50px] place-items-center rounded-md border border-(--border-primary) bg-(--surface-primary) text-(--icon-primary) shadow-lg transition-colors hover:bg-(--nav-item-surface-active) focus:outline-none"
+						className="grid size-[50px] place-items-center rounded-md border border-(--border-primary) bg-(--surface-primary) text-(--icon-primary) shadow-lg transition-colors hover:bg-(--nav-item-surface-active)"
 					>
 						<ListBulletsIcon className="size-5" />
 					</motion.button>
