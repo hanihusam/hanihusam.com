@@ -12,7 +12,7 @@ const contacts = [
 	},
 	{
 		label: 'Mail',
-		href: 'mailto:me@hanihusam.com',
+		href: 'mailto:hi@hanihusam.com',
 	},
 	{
 		label: 'Upwork',

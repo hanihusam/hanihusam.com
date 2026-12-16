@@ -22,7 +22,7 @@ export function ProjectClosing({
 					Have something you’d like to build together?
 				</Paragraph>
 				<AnchorOrLink
-					href={`mailto:me@hanihusam.com?subject=${subject}`}
+					href={`mailto:hi@hanihusam.com?subject=${subject}`}
 					className="text-lg leading-7 text-(--text-accent) hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--text-accent)"
 					data-umami-event="case-study-inquiry-click"
 					data-umami-event-page="project"

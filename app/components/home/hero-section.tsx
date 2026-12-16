@@ -8,7 +8,7 @@ import { getImageBuilder, getImgProps } from '@/utils/images'
 import { ArrowDownIcon } from '@phosphor-icons/react'
 
 const displayText = 'I’m Han'
-const projectInquiryHref = 'mailto:me@hanihusam.com?subject=Project%20inquiry'
+const projectInquiryHref = 'mailto:hi@hanihusam.com?subject=Project%20inquiry'
 
 export function HeroSection() {
 	return (
