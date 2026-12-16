@@ -54,7 +54,7 @@ export function AboutHero() {
 							Besides freelancing, I&apos;m building{' '}
 							<a
 								href="https://coverse.gumroad.com/"
-								className="underlined text-sunset-400 font-medium"
+								className="underlined font-medium text-(--text-accent)"
 							>
 								Coverse
 							</a>

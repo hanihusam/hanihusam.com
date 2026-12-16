@@ -67,9 +67,9 @@ export function TocList({
 						style={{ marginLeft: (level - minLevel) * 12 }}
 						className={clsxm(
 							'text-xs leading-(--label-leading) tracking-[0.8px] transition-colors',
-							'hover:text-(--text-title-secondary) focus:outline-none focus-visible:text-(--text-title-secondary)',
+							'hover:text-(--text-accent) focus:outline-none focus-visible:text-(--text-accent)',
 							activeSection === id
-								? 'text-(--text-title-secondary)'
+								? 'text-(--text-accent)'
 								: 'text-(--text-label)',
 						)}
 					>

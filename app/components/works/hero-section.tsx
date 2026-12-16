@@ -28,7 +28,8 @@ export function WorksHero() {
 				<div className="col-span-full flex flex-col items-center justify-center gap-2 text-center">
 					<div className="entrance-fade-up">
 						<H1>
-							Curated <span className="text-sunset-400">Projects</span>
+							Curated{' '}
+							<span className="text-(--text-title-secondary)">Projects</span>
 						</H1>
 					</div>
 					<div

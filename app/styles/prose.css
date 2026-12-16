@@ -430,14 +430,14 @@ pre {
 	font-weight: 500;
 	font-size: 1.25rem;
 	line-height: 1.75rem;
-	color: var(--text-title-secondary);
+	color: var(--text-accent);
 }
 
 .prose.project-story :is(h4, h5, h6) {
 	font-weight: 500;
 	font-size: 1.125rem;
 	line-height: 1.75rem;
-	color: var(--text-title-secondary);
+	color: var(--text-accent);
 }
 
 .prose.project-story a {
@@ -464,7 +464,7 @@ pre {
 }
 
 .prose.project-story li::marker {
-	color: var(--text-title-secondary);
+	color: var(--text-accent);
 	font-weight: 400;
 }
 
@@ -731,3 +731,11 @@ pre {
 	}
 }
 /* #endregion  /**======== Hash Anchor =========== */
+
+/* rehype-pretty-code inlines github-dark's comment colour, so the contrast fix
+   has to beat an inline style. The server HTML carries the hex; React
+   re-serialises it as rgb() on hydration. */
+pre span[style*='#6A737D' i],
+pre span[style*='rgb(106, 115, 125)'] {
+	color: var(--code-block-comment) !important;
+}

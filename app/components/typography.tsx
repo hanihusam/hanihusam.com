@@ -50,7 +50,7 @@ const fontSize = {
 
 const titleColors = {
 	primary: 'text-sky-600 dark:text-neutral-100',
-	secondary: 'text-sunset-400',
+	secondary: 'text-(--text-title-secondary)',
 }
 
 const textSize = {
