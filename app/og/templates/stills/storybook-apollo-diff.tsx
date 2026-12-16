@@ -1,3 +1,8 @@
+import {
+	type DiffLine,
+	STORYBOOK_DIFF_LINES,
+} from '@/components/projects/stills/storybook-apollo-diff-lines'
+
 // Satori port of components/projects/stills/storybook-apollo-diff.tsx. Satori
 // reads no CSS variables or classes, so the theme values are copied in, and
 // every element with more than one child needs `display: flex`.
@@ -25,26 +30,6 @@ const CH = 10
 // code lines up with the changed lines' code.
 const GUTTER = 24
 
-type Line =
-	| { kind: 'bars'; tokens: number[]; indent?: number }
-	| { kind: 'text'; text: string }
-	| { kind: 'removed' | 'added'; text: string }
-	| { kind: 'blank' }
-
-const LINES: Line[] = [
-	{ kind: 'bars', tokens: [6, 4, 4, 14] },
-	{ kind: 'bars', tokens: [6, 12, 4, 18] },
-	{ kind: 'text', text: 'import { … }' },
-	{ kind: 'removed', text: "from '@apollo/client/testing'" },
-	{ kind: 'added', text: "from '@apollo/client/testing/react'" },
-	{ kind: 'blank' },
-	{ kind: 'bars', tokens: [5, 7, 1, 1] },
-	{ kind: 'bars', tokens: [10, 16], indent: 2 },
-	{ kind: 'bars', tokens: [8, 1], indent: 2 },
-	{ kind: 'bars', tokens: [14, 20], indent: 4 },
-	{ kind: 'bars', tokens: [2], indent: 2 },
-]
-
 const row = {
 	display: 'flex',
 	alignItems: 'center',
@@ -53,7 +38,7 @@ const row = {
 	whiteSpace: 'pre',
 } as const
 
-function CodeLine({ line }: { line: Line }) {
+function CodeLine({ line }: { line: DiffLine }) {
 	if (line.kind === 'blank') return <div style={row} />
 
 	if (line.kind === 'bars') {
@@ -83,7 +68,9 @@ function CodeLine({ line }: { line: Line }) {
 	if (line.kind === 'text') {
 		return (
 			<div style={{ ...row, color: COLORS.caption }}>
-				<div style={{ display: 'flex', width: GUTTER }} />
+				<div
+					style={{ display: 'flex', width: GUTTER + (line.indent ?? 0) * CH }}
+				/>
 				{line.text}
 			</div>
 		)
@@ -98,7 +85,7 @@ function CodeLine({ line }: { line: Line }) {
 				color: removed ? COLORS.removedText : COLORS.addedText,
 			}}
 		>
-			<div style={{ display: 'flex', width: GUTTER + 2 * CH }}>
+			<div style={{ display: 'flex', width: GUTTER + (line.indent ?? 0) * CH }}>
 				{removed ? '-' : '+'}
 			</div>
 			{line.text}
@@ -181,7 +168,7 @@ export function StorybookApolloDiffOg() {
 						paddingTop: 16,
 					}}
 				>
-					{LINES.map((line, i) => (
+					{STORYBOOK_DIFF_LINES.map((line, i) => (
 						<CodeLine key={i} line={line} />
 					))}
 				</div>

@@ -1,5 +1,10 @@
 import { clsxm } from '@/utils/clsxm'
 
+import {
+	type DiffLine,
+	STORYBOOK_DIFF_LINES,
+} from './storybook-apollo-diff-lines'
+
 // The Storybook case study is an import-path fix with no product UI to
 // photograph, so its cover is drawn: the diff from PR #136. Only the strings
 // that carry the story are real; every other line is skeleton. Skeleton lines
@@ -8,29 +13,13 @@ import { clsxm } from '@/utils/clsxm'
 // so it reads as a crop of an editor, not a screenshot in a box. Sized in
 // container units so it scales with whatever frame it's placed in.
 
-type Line =
-	| { kind: 'bars'; tokens: number[]; indent?: number }
-	| { kind: 'text'; text: string }
-	| { kind: 'removed' | 'added'; text: string }
-	| { kind: 'blank' }
+// Every line reserves the 2ch gutter the `- ` / `+ ` signs take, so unchanged
+// code lines up with the changed lines' code.
+const gutter = (indent = 0) => ({
+	paddingLeft: `calc(1.6em + ${2 + indent}ch)`,
+})
 
-const LINES: Line[] = [
-	{ kind: 'bars', tokens: [6, 4, 4, 14] },
-	{ kind: 'bars', tokens: [6, 12, 4, 18] },
-	{ kind: 'text', text: 'import { … }' },
-	{ kind: 'removed', text: "  from '@apollo/client/testing'" },
-	{ kind: 'added', text: "  from '@apollo/client/testing/react'" },
-	{ kind: 'blank' },
-	{ kind: 'bars', tokens: [5, 7, 1, 1] },
-	{ kind: 'bars', tokens: [10, 16], indent: 2 },
-	{ kind: 'bars', tokens: [8, 1], indent: 2 },
-	{ kind: 'bars', tokens: [14, 20], indent: 4 },
-	{ kind: 'bars', tokens: [2], indent: 2 },
-]
-
-// Context lines carry the same 2ch gutter as the `- ` / `+ ` signs, so
-// unchanged code lines up with the changed lines' code.
-function CodeLine({ line }: { line: Line }) {
+function CodeLine({ line }: { line: DiffLine }) {
 	const row = 'flex h-[1.9em] items-center px-[1.6em] whitespace-pre'
 
 	switch (line.kind) {
@@ -40,7 +29,7 @@ function CodeLine({ line }: { line: Line }) {
 					className={clsxm(row, 'bg-red-500/10 text-red-700 dark:text-red-300')}
 				>
 					<span aria-hidden>- </span>
-					{line.text}
+					{' '.repeat(line.indent ?? 0) + line.text}
 				</div>
 			)
 		case 'added':
@@ -52,14 +41,14 @@ function CodeLine({ line }: { line: Line }) {
 					)}
 				>
 					<span aria-hidden>+ </span>
-					{line.text}
+					{' '.repeat(line.indent ?? 0) + line.text}
 				</div>
 			)
 		case 'text':
 			return (
 				<div
 					className={clsxm(row, 'text-(--text-caption)')}
-					style={{ paddingLeft: 'calc(1.6em + 2ch)' }}
+					style={gutter(line.indent)}
 				>
 					{line.text}
 				</div>
@@ -68,10 +57,7 @@ function CodeLine({ line }: { line: Line }) {
 			return <div className={row} />
 		case 'bars':
 			return (
-				<div
-					className={clsxm(row, 'gap-[1ch]')}
-					style={{ paddingLeft: `calc(1.6em + ${2 + (line.indent ?? 0)}ch)` }}
-				>
+				<div className={clsxm(row, 'gap-[1ch]')} style={gutter(line.indent)}>
 					{line.tokens.map((width, i) => (
 						<span
 							key={i}
@@ -109,7 +95,7 @@ export function StorybookApolloDiff({ className }: { className?: string }) {
 					</span>
 				</div>
 				<div aria-hidden className="flex flex-col py-[1em] font-mono">
-					{LINES.map((line, i) => (
+					{STORYBOOK_DIFF_LINES.map((line, i) => (
 						<CodeLine key={i} line={line} />
 					))}
 				</div>
