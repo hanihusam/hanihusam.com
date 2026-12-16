@@ -1,6 +1,7 @@
 import { removeTrailingSlash } from '@/utils/helpers'
 
 import { OG_ASSETS } from '@/og/constants'
+import { type ProjectParams } from '@/og/schemas'
 import { getOgImageSecret } from '@/og/secrets.server'
 import { buildOgImageUrl } from '@/og/url.server'
 
@@ -48,10 +49,12 @@ export function getProjectSocialImage({
 	request,
 	title,
 	featuredImage,
+	still,
 }: {
 	request: Request
 	title: string
 	featuredImage?: string
+	still?: ProjectParams['still']
 }) {
 	const origin = new URL(request.url).origin
 	return buildOgImageUrl(
@@ -61,6 +64,7 @@ export function getProjectSocialImage({
 			title,
 			url: displayUrlFromRequest(request),
 			featuredImage: featuredImage ?? OG_ASSETS.defaultArtwork,
+			...(still ? { still } : {}),
 		},
 		getOgImageSecret(),
 	)

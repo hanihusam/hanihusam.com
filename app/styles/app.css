@@ -32,13 +32,20 @@ light-mode {
 	transition: background-size var(--duration-base) var(--ease-hover);
 }
 
-.underlined:hover,
-.underlined:focus,
+.underlined:focus-visible,
 .active.underlined,
-.prose a:hover,
-.prose a:focus {
+.prose a:focus-visible {
 	background-size: 100% 2px;
 	outline: none;
+}
+
+/* Hover only where hover exists: on touch a tapped link keeps :hover until the
+   next tap elsewhere, which left the bar stuck under it. */
+@media (hover: hover) and (pointer: fine) {
+	.underlined:hover,
+	.prose a:hover {
+		background-size: 100% 2px;
+	}
 }
 
 /* Toggle Switch Theme */
@@ -122,6 +129,21 @@ light-mode {
 	animation-delay: calc(0.25s + 0.03s * var(--index));
 }
 
+/* Hero entrances. CSS so they play from first paint: the server HTML is never
+   held at opacity 0 waiting for hydration (entry.client defers it to idle).
+   `--entrance-step` staggers siblings by 80ms (STAGGER_STEP in utils/motion.ts)
+   after a 100ms lead-in. */
+.entrance-fade-up {
+	animation: fadeUp var(--duration-slower) var(--ease-out-quart) backwards;
+	animation-delay: calc(100ms + 80ms * var(--entrance-step, 0));
+}
+.entrance-fade {
+	animation: opacityIn var(--duration-slow) var(--ease-out-quart) backwards;
+}
+.entrance-slide-in {
+	animation: slideInFromRight 0.6s var(--ease-out-quart) backwards;
+}
+
 /* Cross-document (hard-load) fallback. Client-side route transitions are
    handled by <PageTransition> (motion/react); the two are mutually exclusive.
    Browsers don't skip view transitions under reduced motion, so opt in only
@@ -158,23 +180,35 @@ light-mode {
 		animation: none;
 	}
 
-	/* Motion entrances (useEntrance, Reveal) ship their hidden `initial` in the
-	   server HTML. Show them before hydration instead of waiting for Motion to
-	   snap them visible. This also pins exits on these elements, so drop any
-	   opacity/transform `exit` under reduced motion. */
+	/* The hero entrances carry literal delays on `backwards` animations, which
+	   would hold the first keyframe even with the duration zeroed. */
+	.entrance-fade-up,
+	.entrance-fade,
+	.entrance-slide-in {
+		animation: none;
+	}
+
+	/* Reveal ships its hidden `initial` in the server HTML. Show it before
+	   hydration instead of waiting for Motion to snap it visible. This also
+	   pins exits on these elements, so drop any opacity/transform `exit` under
+	   reduced motion. */
 	[data-entrance] {
 		opacity: 1 !important;
 		transform: none !important;
 	}
 
 	/* Vaul (works TOC drawer) has no reduced-motion handling: it injects a 0.5s
-	   slide/fade and sets inline transitions after a drag. Zero them so the sheet
-	   and overlay just appear. Zero the duration, don't remove the animation:
-	   Radix unmounts on `animationend`, which a 0s animation still fires, and
-	   dropping the animation mid-close would strand the sheet on screen. */
-	[data-vaul-drawer],
-	[data-vaul-overlay] {
+	   slide/fade and sets inline transitions after a drag. The sheet just
+	   appears; the overlay keeps a short fade (its keyframes are opacity-only)
+	   so the page doesn't snap to 50% black. Shorten the duration rather than
+	   removing the animation: Radix unmounts on `animationend`, and dropping
+	   the animation mid-close would strand the sheet on screen. */
+	[data-vaul-drawer] {
 		animation-duration: 0s !important;
+		transition: none !important;
+	}
+	[data-vaul-overlay] {
+		animation-duration: var(--duration-fade) !important;
 		transition: none !important;
 	}
 }

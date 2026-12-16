@@ -22,7 +22,18 @@ export function ProjectSection({
 	cta,
 	posts,
 }: ProjectSectionProps) {
-	if (posts.length === 0) return null
+	// No featured projects resolved (renamed slug, content fetch failure): keep
+	// the section and its link so the home page never silently loses the work.
+	if (posts.length === 0) {
+		return (
+			<Header
+				title={title}
+				subTitle="Case studies live on the projects page."
+				cta={cta}
+				ctaUrl="/works"
+			/>
+		)
+	}
 
 	return (
 		<>
@@ -32,12 +43,7 @@ export function ProjectSection({
 			<Spacer size="lg" />
 			<Grid className="gap-y-8">
 				{posts.map((project, idx) => (
-					<Reveal
-						key={project.slug}
-						variant="stagger"
-						index={idx}
-						className="col-span-full"
-					>
+					<Reveal key={project.slug} className="col-span-full">
 						<ProjectCard
 							className={clsxm({ 'lg:flex-row-reverse': idx % 2 === 0 })}
 							project={project}

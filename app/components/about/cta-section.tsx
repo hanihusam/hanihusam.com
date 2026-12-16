@@ -38,7 +38,7 @@ export function AboutCta() {
 						View my work
 					</ButtonLink>
 					<ButtonLink
-						href="mailto:me@hanihusam.com?subject=Project%20inquiry"
+						href="mailto:hi@hanihusam.com?subject=Project%20inquiry"
 						variant="ghost"
 						data-umami-event="about-inquiry-click"
 						data-umami-event-page="about"

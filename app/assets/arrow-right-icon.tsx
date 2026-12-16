@@ -16,11 +16,11 @@ export default function ArrowRightIcon({
 		>
 			<path
 				d="M0.5 5.5h7"
-				className="ease-hover opacity-0 transition-opacity duration-(--duration-slow) group-hover:opacity-100"
+				className="ease-hover opacity-0 transition-opacity duration-(--duration-fast) group-hover:opacity-100"
 			/>
 			<path
 				d="M1.5 1.5l4 4-4 4"
-				className="ease-hover transition-transform duration-(--duration-slow) group-hover:translate-x-0.75"
+				className="ease-hover transition-transform duration-(--duration-fast) group-hover:translate-x-0.75"
 			/>
 		</svg>
 	)

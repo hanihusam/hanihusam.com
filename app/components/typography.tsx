@@ -7,6 +7,7 @@ type TitleProps = {
 	as?: React.ElementType
 	className?: string
 	id?: string
+	'aria-label'?: string
 } & (
 	| { children: React.ReactNode }
 	| {
@@ -20,6 +21,7 @@ type ParagraphProps = {
 	prose?: boolean
 	textColorClassName?: string
 	as?: React.ElementType
+	id?: string
 } & (
 	| { children: React.ReactNode }
 	| { dangerouslySetInnerHTML: { __html: string } }
@@ -48,7 +50,7 @@ const fontSize = {
 
 const titleColors = {
 	primary: 'text-sky-600 dark:text-neutral-100',
-	secondary: 'text-sunset-400',
+	secondary: 'text-(--text-title-secondary)',
 }
 
 const textSize = {
@@ -72,7 +74,7 @@ function Title({
 	className,
 	...rest
 }: TitleProps & { size: keyof typeof fontSize }) {
-	const Tag = (as ?? size === 'display') ? 'h1' : size
+	const Tag = as ?? (size === 'display' ? 'h1' : size)
 	return (
 		<Tag
 			className={clsxm(fontSize[size], titleColors[variant], className)}

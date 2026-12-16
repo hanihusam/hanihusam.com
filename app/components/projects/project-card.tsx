@@ -6,6 +6,7 @@ import { type ProjectFrontmatter } from '@/types'
 import { clsxm } from '@/utils/clsxm'
 import { getImageBuilder, getImgProps } from '@/utils/images'
 
+import { projectStills } from './stills'
 import { TechIcon } from './tech-icon'
 
 import { SiGithub } from '@icons-pack/react-simple-icons'
@@ -16,6 +17,8 @@ type ProjectCardProps = {
 } & React.ComponentPropsWithoutRef<'div'>
 
 export function ProjectCard({ project, className }: ProjectCardProps) {
+	const Still = projectStills[project.slug]
+
 	return (
 		<div
 			className={clsxm(
@@ -24,7 +27,12 @@ export function ProjectCard({ project, className }: ProjectCardProps) {
 			)}
 		>
 			<div className="relative aspect-video shrink-0 lg:aspect-square lg:h-full">
-				{project.bannerSquareCloudinaryId ? (
+				{Still ? (
+					<figure className="pointer-events-none isolate z-1 aspect-video h-full overflow-hidden rounded-xl bg-(--surface-thumbnail) lg:aspect-square">
+						<Still />
+					</figure>
+				) : null}
+				{!Still && project.bannerSquareCloudinaryId ? (
 					<figure className="pointer-events-none isolate z-1 hidden h-full overflow-hidden rounded-xl bg-(--surface-thumbnail) lg:block lg:aspect-square">
 						<BlurrableImage
 							key={project.bannerSquareCloudinaryId}
@@ -56,7 +64,7 @@ export function ProjectCard({ project, className }: ProjectCardProps) {
 						/>
 					</figure>
 				) : null}
-				{project.bannerLandscapeCloudinaryId ? (
+				{!Still && project.bannerLandscapeCloudinaryId ? (
 					<figure className="pointer-events-none isolate z-1 aspect-video overflow-hidden rounded-xl bg-(--surface-thumbnail) lg:hidden">
 						<BlurrableImage
 							key={project.bannerLandscapeCloudinaryId}
@@ -114,6 +122,7 @@ export function ProjectCard({ project, className }: ProjectCardProps) {
 						iconRight={<ArrowRightIcon />}
 					>
 						View Project
+						<span className="sr-only">: {project.title}</span>
 					</ButtonLink>
 					<div className="flex items-center gap-4">
 						{project.github ? (
@@ -125,6 +134,10 @@ export function ProjectCard({ project, className }: ProjectCardProps) {
 							>
 								<SiGithub size={16} />
 								Repository
+								<span className="sr-only">
+									{' '}
+									for {project.title} (opens in a new tab)
+								</span>
 							</a>
 						) : null}
 						{project.link ? (
@@ -136,6 +149,10 @@ export function ProjectCard({ project, className }: ProjectCardProps) {
 							>
 								<LinkIcon className="size-4" />
 								Open Live Site
+								<span className="sr-only">
+									{' '}
+									for {project.title} (opens in a new tab)
+								</span>
 							</a>
 						) : null}
 					</div>

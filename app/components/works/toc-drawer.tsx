@@ -3,7 +3,7 @@ import * as React from 'react'
 import { type HeadingScrollSpy, TocList } from '@/components/works/toc-list'
 import { useFloatingNavigationMotion } from '@/hooks/useFloatingNavigationMotion'
 import { useIsomorphicLayoutEffect } from '@/utils/helpers'
-import { DURATION_BASE, EASE_IN_OUT_QUART } from '@/utils/motion'
+import { SPRING_SETTLE } from '@/utils/motion'
 
 import { ListBulletsIcon } from '@phosphor-icons/react'
 import {
@@ -46,10 +46,7 @@ export function WorkTocDrawer({
 			return
 		}
 
-		const controls = animate(triggerScale, target, {
-			duration: DURATION_BASE,
-			ease: EASE_IN_OUT_QUART,
-		})
+		const controls = animate(triggerScale, target, SPRING_SETTLE)
 		return () => controls.stop()
 	}, [minimized, reason, shouldReduceMotion, triggerScale])
 
@@ -67,7 +64,7 @@ export function WorkTocDrawer({
 							transform: triggerTransform,
 							transformOrigin: '100% 100%',
 						}}
-						className="grid size-[50px] place-items-center rounded-md border border-(--border-primary) bg-(--surface-primary) text-(--icon-primary) shadow-lg transition-colors hover:bg-(--nav-item-surface-active) focus:outline-none"
+						className="grid size-[50px] place-items-center rounded-md border border-(--border-primary) bg-(--surface-primary) text-(--icon-primary) shadow-lg transition-colors hover:bg-(--nav-item-surface-active)"
 					>
 						<ListBulletsIcon className="size-5" />
 					</motion.button>

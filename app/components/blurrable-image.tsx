@@ -93,7 +93,7 @@ function BlurrableImage({
 					'relative',
 					(state === 'loading' || state === 'failed') && 'opacity-0',
 					state === 'loaded' &&
-						'transition-opacity duration-(--duration-slow) ease-out-quart',
+						'transition-opacity duration-(--duration-slow) ease-out-quart motion-reduce:duration-(--duration-fade)',
 				)}
 			>
 				{React.cloneElement(

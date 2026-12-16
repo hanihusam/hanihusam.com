@@ -3,7 +3,7 @@
 
 export type ResumeVariant = 'site' | 'upwork'
 
-export const RESUME_EMAIL_HREF = 'mailto:me@hanihusam.com'
+export const RESUME_EMAIL_HREF = 'mailto:hi@hanihusam.com'
 export const RESUME_PDF_HREF = '/resume.pdf'
 export const RESUME_PDF_FILENAME = 'Hani-Husamuddin-Resume.pdf'
 export const FREELANDECK_COMMUNITY_HREF =

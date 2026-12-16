@@ -32,9 +32,11 @@
 	--color-sunset-50: #fdebde;
 	--color-sunset-100: #fbd7bd;
 	--color-sunset-200: #f2bb97;
+	--color-sunset-250: #eda26f; /* orange small text on dark (provisional) */
 	--color-sunset-300: #ec9e6a;
 	--color-sunset-400: #e6813e;
-	--color-sunset-500: #d4651b; /* primary CTA */
+	--color-sunset-500: #d4651b; /* large orange headings, focus ring */
+	--color-sunset-550: #bb5918; /* primary CTA — white text 4.6:1 (provisional) */
 	--color-sunset-600: #a75016; /* hover */
 	--color-sunset-700: #8b4212;
 	--color-sunset-800: #72360f;
@@ -45,6 +47,7 @@
 	--color-sky-50: #f1f5fa;
 	--color-sky-100: #d9e4f2; /* project card gradient */
 	--color-sky-200: #b3c9e5;
+	--color-sky-250: #9bb5da; /* link on dark (provisional) */
 	--color-sky-300: #87a5d1;
 	--color-sky-400: #7398c7;
 	--color-sky-500: #55749b;
@@ -60,8 +63,10 @@
 	--color-neutral-100: #f2f3f2; /* surface/secondary light */
 	--color-neutral-200: #e0e3e2; /* border/primary */
 	--color-neutral-300: #cbd1d1; /* border/default */
+	--color-neutral-350: #aeb4b6; /* caption on dark (provisional) */
 	--color-neutral-400: #a2a8ac;
-	--color-neutral-500: #7a8391; /* text/caption, text/overline */
+	--color-neutral-500: #7a8391;
+	--color-neutral-550: #676e7b; /* text/caption, text/overline (provisional) */
 	--color-neutral-600: #5f6571;
 	--color-neutral-700: #50555f; /* text/label */
 	--color-neutral-800: #434343; /* button ghost text */
@@ -130,7 +135,7 @@
 
 @theme static {
 	/* ─── Motion — single source of truth for durations + easing.
-	   Generates ease-out-quart, ease-out-expo, ease-in-out-quart and ease-hover
+	   Generates ease-out-quart, ease-out-expo, ease-in-out-cubic and ease-hover
 	   utilities.
 	   --duration-* is not a Tailwind namespace, so reference it as
 	   duration-(--duration-base). These variables are re-zeroed under
@@ -142,13 +147,18 @@
 	--duration-base: 200ms; /* standard UI: buttons, dropdowns, tooltips */
 	--duration-slow: 300ms; /* larger elements: modals, drawers, image zoom */
 	--duration-slower: 500ms; /* rare / large-travel: icon lift, marketing */
+	/* Opacity-only fades. Deliberately NOT zeroed under reduced motion: route
+	   changes, tooltips, the drawer overlay and image loads keep a short fade
+	   instead of hard-cutting. Never put movement on this token. */
+	--duration-fade: 150ms;
 
 	/* ease-out for enter/exit (the house curve, already used by the theme toggle) */
 	--ease-out-quart: cubic-bezier(0.165, 0.84, 0.44, 1);
 	/* sharper ease-out with a long settle: the hero headline reveal, tooltips */
 	--ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-	/* ease-in-out for on-screen movement / morphing */
-	--ease-in-out-quart: cubic-bezier(0.77, 0, 0.175, 1);
+	/* ease-in-out for on-screen movement / morphing. Cubic, not quart: quart
+	   barely moves for the first third, which reads as lag at UI durations. */
+	--ease-in-out-cubic: cubic-bezier(0.645, 0.045, 0.355, 1);
 	--ease-hover: cubic-bezier(0.25, 1, 0.5, 1);
 
 	/* Tailwind's own defaults for bare `transition*` classes, pointed at the
@@ -187,6 +197,34 @@
 	}
 }
 
+/* Hero entrances (home, about, works heroes; classes in app.css). CSS, not
+   Motion, so they start at first paint and never wait on hydration. */
+@keyframes fadeUp {
+	from {
+		opacity: 0;
+		transform: translateY(12px);
+	}
+}
+
+@keyframes opacityIn {
+	from {
+		opacity: 0;
+	}
+}
+
+@keyframes opacityOut {
+	to {
+		opacity: 0;
+	}
+}
+
+@keyframes slideInFromRight {
+	from {
+		opacity: 0;
+		transform: translateX(48px);
+	}
+}
+
 /* Entrance for the table of contents, which arrives from the right rail once
    the headings have been read. */
 @keyframes revealFromRight {
@@ -211,7 +249,7 @@
 	/* Filter Tag */
 	--filter-tag-surface-default: var(--color-neutral-50);
 	--filter-tag-text-default: var(--color-neutral-700);
-	--filter-tag-surface-selected: var(--color-sunset-500);
+	--filter-tag-surface-selected: var(--color-sunset-550);
 	--filter-tag-text-selected: var(--color-neutral-50);
 	--filter-tag-surface-disabled: rgb(255 255 255 / 0.4);
 	--filter-tag-text-disabled: rgb(80 85 95 / 0.4);
@@ -249,13 +287,14 @@
 
 	/* Text */
 	--text-title-primary: var(--color-sky-600); /* sky/600 → #45577b   */
-	--text-title-secondary: var(
-		--color-sunset-400
-	); /* sunset/400 → orange accent */
+	/* Orange headings 24px and up (3:1 for large text). */
+	--text-title-secondary: var(--color-sunset-500);
+	/* Orange text below 24px: links, TOC, small headings (4.5:1). */
+	--text-accent: var(--color-sunset-600);
 	--text-paragraph: var(--color-neutral-900); /* neutral/900 → #46434e */
 	--text-lead: var(--color-neutral-900); /* same as paragraph   */
-	--text-caption: var(--color-neutral-500); /* neutral/500         */
-	--text-overline: var(--color-neutral-500); /* neutral/500         */
+	--text-caption: var(--color-neutral-550);
+	--text-overline: var(--color-neutral-550);
 	--text-label: var(--color-neutral-700); /* neutral/700         */
 	--text-code: var(--color-neutral-800); /* neutral/800         */
 	--text-link: var(--color-sky-600); /* sky/600 (added)     */
@@ -276,7 +315,7 @@
 	--icon-secondary: var(--color-neutral-400);
 
 	/* Component — Button primary (sunset) */
-	--btn-primary-bg: var(--color-sunset-500);
+	--btn-primary-bg: var(--color-sunset-550);
 	--btn-primary-bg-hover: var(--color-sunset-600);
 	--btn-primary-bg-disabled: var(--color-sunset-300);
 	--btn-primary-text: var(--color-neutral-50);
@@ -301,6 +340,8 @@
 	--code-block-header: var(--color-neutral-800);
 	--code-block-label: var(--color-neutral-300);
 	--code-block-text: var(--color-neutral-100);
+	/* github-dark's comment grey is 3.1:1 here; this is 4.6:1 (provisional). */
+	--code-block-comment: #889098;
 
 	/* Component — Nav item */
 	--nav-item-surface-active: var(--color-sunset-50);
@@ -348,11 +389,12 @@
 	); /* same — orange reads well on dark */
 	--text-paragraph: var(--color-neutral-200); /* #e0e3e2    */
 	--text-lead: var(--color-neutral-200);
-	--text-caption: var(--color-neutral-400); /* #a2a8ac    */
-	--text-overline: var(--color-neutral-400);
+	--text-caption: var(--color-neutral-350);
+	--text-overline: var(--color-neutral-350);
 	--text-label: var(--color-neutral-300); /* #cbd1d1    */
 	--text-code: var(--color-neutral-200);
-	--text-link: var(--color-sky-400); /* lighter on dark */
+	--text-link: var(--color-sky-250); /* lighter on dark */
+	--text-accent: var(--color-sunset-250);
 	--text-inverse: var(--color-neutral-950);
 
 	/* Border */
@@ -366,7 +408,7 @@
 	--icon-secondary: var(--color-neutral-600); /* fixed — was wrong in Figma */
 
 	/* Component — Button primary */
-	--btn-primary-bg: var(--color-sunset-500); /* same — brand color */
+	--btn-primary-bg: var(--color-sunset-550); /* same as light */
 	--btn-primary-bg-hover: var(--color-sunset-600);
 	--btn-primary-bg-disabled: var(--color-sunset-300);
 	--btn-primary-text: var(--color-neutral-50);
@@ -418,7 +460,7 @@
 	--surface-secondary: var(--color-paper-100);
 
 	--text-title-primary: var(--color-paper-950);
-	--text-title-secondary: var(--color-sunset-400);
+	--text-title-secondary: var(--color-sunset-500);
 	--text-paragraph: var(--color-paper-800);
 	--text-lead: var(--color-paper-800);
 	--text-caption: var(--color-paper-600);

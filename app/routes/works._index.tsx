@@ -15,7 +15,6 @@ import { getUrl } from '@/utils/helpers'
 import { getContentMdxListItems } from '@/utils/mdx.server'
 import { useUpdateQueryStringValueWithoutNavigation } from '@/utils/misc'
 import { getRootRequestInfo, getSocialMetas } from '@/utils/seo'
-import { STAGGER_STEP } from '@/utils/motion'
 import { getServerTimeHeader } from '@/utils/timing.server'
 
 import { getPageSocialImage } from '@/og/social-images.server'
@@ -152,8 +151,14 @@ export default function WorksIndex({ loaderData }: Route.ComponentProps) {
 						    on repeatedly, not narrative content — it should be ready to
 						    use immediately, not fade in first. */}
 						<div className="col-span-full flex flex-col gap-6">
-							<Paragraph prose={false}>Search projects by tags</Paragraph>
-							<div className="flex flex-wrap gap-3">
+							<Paragraph id="tag-filter-label" prose={false}>
+								Search projects by tags
+							</Paragraph>
+							<div
+								role="group"
+								aria-labelledby="tag-filter-label"
+								className="flex flex-wrap gap-3"
+							>
 								{tags.map((tag) => {
 									const selected = selectedTags.has(tag)
 
@@ -174,6 +179,7 @@ export default function WorksIndex({ loaderData }: Route.ComponentProps) {
 
 				<Spacer size="lg" />
 
+				<h2 className="sr-only">Projects</h2>
 				<MotionConfig reducedMotion="user">
 					<Grid className="gap-6">
 						<AnimatePresence mode="popLayout">
@@ -182,7 +188,7 @@ export default function WorksIndex({ loaderData }: Route.ComponentProps) {
 									key={project.slug}
 									layout
 									transition={{
-										default: { ...CARD_SPRING, delay: idx * STAGGER_STEP },
+										default: CARD_SPRING,
 										layout: CARD_SPRING,
 									}}
 									// Reveal is pinned visible under reduced motion, so an exit

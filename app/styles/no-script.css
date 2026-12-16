@@ -3,8 +3,8 @@
 	display: none !important;
 }
 
-/* Motion entrances (useEntrance, Reveal) ship their hidden `initial` in the
-   server HTML; without JS nothing would ever reveal them. */
+/* Reveal ships its hidden `initial` in the server HTML; without JS nothing
+   would ever reveal it. */
 [data-entrance] {
 	opacity: 1 !important;
 	transform: none !important;

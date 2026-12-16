@@ -36,7 +36,7 @@ export const ogTemplateRegistry = {
 	},
 	project: {
 		schema: projectParamsSchema,
-		version: 2,
+		version: 4,
 		size: OG_CANVAS,
 		component: (params) => (
 			<ProjectCard {...(params as Parameters<typeof ProjectCard>[0])} />

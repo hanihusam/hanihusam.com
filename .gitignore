@@ -27,3 +27,6 @@ app/**/*.ignore.*
 # Claude Code
 .claude/
 .playwright-mcp/
+
+# Impeccable design-review artifacts
+.impeccable/

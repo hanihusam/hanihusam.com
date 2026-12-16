@@ -2,15 +2,9 @@ import { Grid } from '@/components/grid'
 import { H1, Text } from '@/components/typography'
 import { ConcentricCircles } from '@/components/ui/concentric-circles'
 import { DotGrid } from '@/components/ui/dot-grid'
-import { useEntrance } from '@/hooks/useEntrance'
-
-import { motion } from 'motion/react'
 
 export function WorksHero() {
-	// Staggered entrance on first mount, matching the Home/About hero pattern;
-	// SSR, no-JS and reduced-motion handling live in useEntrance.
-	const { fadeUp } = useEntrance()
-
+	// CSS entrances (app.css), matching the Home/About heroes.
 	return (
 		<div className="relative flex min-h-120 items-center justify-center overflow-hidden pt-32 pb-20 lg:py-0">
 			<ConcentricCircles
@@ -32,14 +26,18 @@ export function WorksHero() {
 
 			<Grid className="relative">
 				<div className="col-span-full flex flex-col items-center justify-center gap-2 text-center">
-					<motion.div {...fadeUp(0)}>
+					<div className="entrance-fade-up">
 						<H1>
-							Curated <span className="text-sunset-400">Projects</span>
+							Curated{' '}
+							<span className="text-(--text-title-secondary)">Projects</span>
 						</H1>
-					</motion.div>
-					<motion.div {...fadeUp(1)}>
+					</div>
+					<div
+						className="entrance-fade-up"
+						style={{ '--entrance-step': 1 } as React.CSSProperties}
+					>
 						<Text variant="lead">Work that speaks for itself</Text>
-					</motion.div>
+					</div>
 				</div>
 			</Grid>
 		</div>

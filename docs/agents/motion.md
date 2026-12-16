@@ -13,20 +13,27 @@ cubic-beziers, or UI durations as literals. The few that remain are listed under
 the exemptions below, and Vaul's drawer timing is an open taste call under
 [Known gaps](#known-gaps).
 
-| CSS token             | JS constant         | Use                                               |
-| --------------------- | ------------------- | ------------------------------------------------- |
-| `--duration-fast`     | `DURATION_FAST`     | 150ms — hover, color, press                       |
-| `--duration-base`     | `DURATION_BASE`     | 200ms — buttons, tooltips, routes                 |
-| `--duration-slow`     | `DURATION_SLOW`     | 300ms — drawers, larger elements                  |
-| `--duration-slower`   | `DURATION_SLOWER`   | 500ms — rare, large travel, entrances             |
-| `--ease-out-quart`    | `EASE_OUT_QUART`    | enter/exit (the house curve)                      |
-| `--ease-out-expo`     | —                   | sharp enter, long settle: hero headline, tooltips |
-| `--ease-in-out-quart` | `EASE_IN_OUT_QUART` | movement while on screen                          |
-| `--ease-hover`        | `EASE_HOVER`        | hover                                             |
+| CSS token             | JS constant       | Use                                               |
+| --------------------- | ----------------- | ------------------------------------------------- |
+| `--duration-fast`     | `DURATION_FAST`   | 150ms — hover, color, press                       |
+| `--duration-base`     | `DURATION_BASE`   | 200ms — buttons, tooltips, routes                 |
+| `--duration-slow`     | `DURATION_SLOW`   | 300ms — drawers, larger elements                  |
+| `--duration-slower`   | `DURATION_SLOWER` | 500ms — rare, large travel, entrances             |
+| `--duration-fade`     | `DURATION_FADE`   | 150ms — opacity-only fades, kept under reduce     |
+| `--ease-out-quart`    | `EASE_OUT_QUART`  | enter/exit (the house curve)                      |
+| `--ease-out-expo`     | —                 | sharp enter, long settle: hero headline, tooltips |
+| `--ease-in-out-cubic` | —                 | CSS movement while on screen                      |
+| `--ease-hover`        | `EASE_HOVER`      | hover                                             |
+| —                     | `SPRING_SETTLE`   | JS movement while on screen (nav, TOC trigger)    |
 
-The duration tokens drop to `0ms` under `prefers-reduced-motion: reduce`, so CSS
-built on them is reduced-motion-safe for free. JS durations are not. JS has to
-branch on its own (see below).
+The fast/base/slow/slower duration tokens drop to `0ms` under
+`prefers-reduced-motion: reduce`, so CSS built on them is reduced-motion-safe
+for free. `--duration-fade` deliberately does not. JS durations are not zeroed
+either; JS has to branch on its own (see below).
+
+On-screen movement in JS uses `SPRING_SETTLE` (critically damped, 0.3s): it
+starts at full speed and stays interruptible. The old in-out quart spent its
+first ~65ms barely moving, which read as lag on a click.
 
 In Tailwind, the `--ease-*` tokens are real utilities (`ease-out-quart`).
 `--duration-*` is not a Tailwind namespace, so write
@@ -36,8 +43,11 @@ to `--duration-fast` and `--ease-hover`: `theme.css` points Tailwind's
 reduce. `--ease-hover` is an ease-out quart, so the default also suits state and
 load fades; name a curve only when you want a different one.
 
-Under reduce, every token-timed transition is instant, colour and opacity fades
-included. That's house policy, and stricter than courses that keep short fades.
+Under reduce, movement is removed, not shortened. Short opacity fades stay, on
+`--duration-fade` / `DURATION_FADE`, for four things only: route changes
+(`PageTransition`), tooltips, the drawer overlay and image loads. A hard cut on
+those reads as a glitch, and a fade carries no motion. Never put movement on the
+fade token.
 
 Tailwind v4's `scale-*`, `translate-*` and `rotate-*` set their own CSS
 properties, not `transform`. So a press like `active:scale-[0.97]` needs `scale`
@@ -47,11 +57,10 @@ To drop a press under reduce, gate the press itself
 `active:` in Tailwind's variant order, and `transform-none` doesn't touch
 `scale` at all.
 
-JS also has three timing constants in `motion.ts`:
+JS also has two timing constants in `motion.ts`:
 
-- `ENTRANCE_DELAY` (0.1s), the first beat after mount.
-- `STAGGER_STEP` (0.08s), the gap between staggered siblings (`fadeUp(step)`,
-  `Reveal`'s `stagger` variant, the works grid).
+- `STAGGER_STEP` (0.08s), the gap between staggered siblings (`Reveal`'s
+  `stagger` variant). The CSS hero entrances use the same 80ms step.
 - `GSAP_EASE_OUT_QUART` (`power3.out`), the house curve for GSAP tweens.
 
 Exempt from the token rule:
@@ -70,12 +79,12 @@ Exempt from the token rule:
 
 ## Who owns what
 
-| Layer                   | Owns                                                                                                                                         |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| CSS                     | Hover/focus (`.underlined` wipe), theme toggle, tooltip, `.toc-enter`, hero text `revealText`, /resume handwriting (`markDraw`, `handWrite`) |
-| Motion (`motion/react`) | DOM state, `PageTransition`, `Reveal`, hero entrances, floating nav, TOC, stick figure                                                       |
-| GSAP                    | Canvas pointer work (`hero-dot-field.tsx`) and the skate tile's ScrollTrigger scene                                                          |
-| Motion, as an exception | The cat tile's scroll peek (`useScroll`); see below                                                                                          |
+| Layer                   | Owns                                                                                                                                                               |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| CSS                     | Hover/focus (`.underlined` wipe), theme toggle, tooltip, `.toc-enter`, hero entrances (`.entrance-*`, `revealText`), /resume handwriting (`markDraw`, `handWrite`) |
+| Motion (`motion/react`) | DOM state, `PageTransition`, `Reveal`, floating nav, TOC, stick figure                                                                                             |
+| GSAP                    | Canvas pointer work (`hero-dot-field.tsx`) and the skate tile's ScrollTrigger scene                                                                                |
+| Motion, as an exception | The cat tile's scroll peek (`useScroll`); see below                                                                                                                |
 
 Use CSS when the motion is predetermined: entrance, hover, keyframes. Use Motion
 when it reacts to state or gestures. Never drive one element from two libraries.
@@ -94,24 +103,26 @@ exception, not a pattern. Ask before adding a third scroll observer.
    mount, below the fold at common sizes. On viewports taller than ~1230px, or
    on a mount with restored scroll, the trace can visibly change on mount (see
    the skate brief).
-   - **Exception: entrances that must play on a hard load** (the hero entrances
-     and `Reveal`'s scroll reveals). These ship Motion's hidden `initial` and
-     carry `data-entrance`. CSS forces `[data-entrance]` visible with JS
-     disabled (`no-script.css`) and under reduced motion (`app.css`), so neither
-     case waits on JS.
-   - **The accepted cost:** if JS loads but never hydrates (a blocked bundle, an
-     error before `hydrateRoot`), readers without reduced motion keep the hidden
-     `initial`. Even when hydration works, the hero waits for it, and
-     `entry.client.tsx` defers hydration to `requestIdleCallback`.
-   - Build new mount entrances with `useEntrance` (`enter()` / `fadeUp()`).
-     Don't hand-roll the `initial`/`animate` pair.
+   - **Mount entrances are CSS.** The hero entrances use `.entrance-fade-up`
+     (with `--entrance-step` for the stagger), `.entrance-fade` and
+     `.entrance-slide-in` in `app.css`. A CSS animation starts at first paint,
+     so the hero never sits invisible waiting for hydration, which
+     `entry.client.tsx` defers to `requestIdleCallback`. They used to be Motion
+     `initial`s; on a phone the first frame was blank until JS ran. Build new
+     mount entrances the same way.
+   - **Exception: `Reveal`'s scroll reveals.** These need a viewport trigger, so
+     they ship Motion's hidden `initial` and carry `data-entrance`. CSS forces
+     `[data-entrance]` visible with JS disabled (`no-script.css`) and under
+     reduced motion (`app.css`). The accepted cost: if JS loads but never
+     hydrates, readers without reduced motion keep below-the-fold content
+     hidden.
 2. **Reduced motion is a render path, not a disabled animation.** Render the
    finished, visible state:
    - **CSS:** tokens or a `prefers-reduced-motion: reduce` block. Watch for
      delays: a literal delay on a `backwards` animation holds the element at its
-     first keyframe even when the duration is zeroed. `.toc-enter` still drops
-     its animation outright under reduce, as a guard, though its delay is now
-     the zeroed `--duration-base`.
+     first keyframe even when the duration is zeroed. That's why the
+     `.entrance-*` classes drop their animation outright under reduce, and
+     `.toc-enter` does the same as a guard.
    - **Motion:** branch on `useReducedMotion()`, with two traps:
      - It returns `null` on the server and is read once on the client, so it
        doesn't update if the preference changes mid-visit.
@@ -120,11 +131,11 @@ exception, not a pattern. Ask before adding a third scroll observer.
        React 19 does not patch the mismatch.
 
      Keep `initial` unconditional. Under reduce, set `animate` to the final
-     state with `duration: 0`. `useEntrance` and `Reveal` already do this;
-     `Reveal`'s zero duration wins even over a caller's own `transition`. Under
-     reduce, `[data-entrance]` is pinned visible with `!important`, which
-     freezes any opacity/transform `exit` on it. Drop the exit under reduce, as
-     the works grid does. Read the setting live for that
+     state with `duration: 0`. `Reveal` already does this, and its zero duration
+     wins even over a caller's own `transition`. Under reduce, `[data-entrance]`
+     is pinned visible with `!important`, which freezes any opacity/transform
+     `exit` on it. Drop the exit under reduce, as the works grid does. Read the
+     setting live for that
      (`useMediaQuery('(prefers-reduced-motion: reduce)')`): the pin follows it
      mid-visit, and `useReducedMotion()` doesn't.
 
@@ -145,6 +156,8 @@ exception, not a pattern. Ask before adding a third scroll observer.
    - **Decorative motion:** turn it off entirely, not "gentler".
 3. **Animate `transform` and `opacity`.** The exceptions are all small and
    paint-only:
+   - `background-size`, for the underline wipe (`.underlined`, prose links) and
+     the prose heading wipe;
    - `stroke-dashoffset`, for line drawing (the skate trace, the /resume marks);
    - the stick figure's geometry attributes (`cy`, `y1`, `x2`, `y2`), six
      primitives;
@@ -248,14 +261,16 @@ Every candidate for motion should first be checked against this list:
   - bento-wide scroll parallax
   - a pinned title card on works pages
   - a scroll-tied TOC reveal
-  - pointer-reactive dot grids and the concentric-circle ripple loop
+  - pointer-reactive `DotGrid` clusters and the concentric-circle ripple loop.
+    The home hero's canvas dot field (`hero-dot-field.tsx`) is a separate piece
+    and stays; keep its clusters clear of the portrait and the copy.
 
 ## Where motion lives
 
 | Scene                     | Files                                                                                                              |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | Route transition          | `components/page-transition.tsx`                                                                                   |
-| Hero entrances            | `hooks/useEntrance.ts`, `{home,about,works}/hero-section.tsx`                                                      |
+| Hero entrances            | `.entrance-*` in `styles/app.css`, `{home,about,works}/hero-section.tsx`                                           |
 | Scroll reveals            | `components/reveal.tsx`                                                                                            |
 | Image load fade           | `components/blurrable-image.tsx` (card and article thumbnails)                                                     |
 | Floating nav              | `components/navigation.tsx`, `hooks/useFloatingNavigationMotion.tsx`                                               |
@@ -272,18 +287,14 @@ Every candidate for motion should first be checked against this list:
 Found on 2026-10-10; a full timing sweep on 2026-10-11 added the rest. Fix these
 before building on top of them, and remove each entry once it's fixed.
 
-- **Three taste calls are open.**
+- **One taste call is open.**
   - **The works TOC drawer** slides, and its overlay fades, on Vaul's own `0.5s`
     `cubic-bezier(.32, .72, 0, 1)`. Reduced motion is handled. Keeping Vaul's
     sheet timing is reasonable; moving it onto the tokens would change how the
     drawer feels.
-  - **Stacked full-width cards stagger by index.** Each card on the home
-    projects section and the works grid reveals on its own as it scrolls in, so
-    the `STAGGER_STEP` delay only makes lower cards wait (about 0.3s for the
-    fifth).
-  - **Card image zooms use two durations.** Project-card banners run on
-    `--duration-base` (200ms) and Substack images on `--duration-slow` (300ms).
-    The theme assigns image zoom to the slow token.
+- **Card image zooms use two durations.** Project-card banners run on
+  `--duration-base` (200ms) and Substack images on `--duration-slow` (300ms).
+  The theme assigns image zoom to the slow token.
 - **About bento.** The verified review, the skate rework, and the fix batches
   are in [plan 002](../plans/002-about-bento-motion.md).
 

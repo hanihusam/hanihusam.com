@@ -18,7 +18,7 @@ function getBaseClassName({ className }: { className?: string }) {
 	return clsxm(
 		'group relative inline-flex w-fit shrink-0 items-center justify-center overflow-hidden',
 		'font-medium transition-[background-color,scale] duration-(--duration-base) ease-hover',
-		'active:scale-[0.97]',
+		'motion-safe:active:scale-[0.97]',
 		'focus:outline-none',
 		'disabled:pointer-events-none',
 		'rounded-md',

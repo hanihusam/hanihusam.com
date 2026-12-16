@@ -57,7 +57,7 @@ export function CallToAction({ page }: CallToActionProps) {
 					</Text>
 				</div>
 				<ButtonLink
-					href="mailto:me@hanihusam.com?subject=Project%20inquiry"
+					href="mailto:hi@hanihusam.com?subject=Project%20inquiry"
 					data-umami-event="lets-talk-click"
 					data-umami-event-page={page}
 				>
