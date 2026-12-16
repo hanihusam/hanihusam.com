@@ -68,6 +68,7 @@ export function CardLayout({
 	background,
 	avatar,
 	artwork,
+	artworkNode,
 	name = 'Hani Husamuddin',
 }: {
 	title: string
@@ -75,6 +76,8 @@ export function CardLayout({
 	background?: string
 	avatar?: string
 	artwork?: string
+	/** A drawn still that positions itself; replaces `artwork` when given. */
+	artworkNode?: React.ReactNode
 	name?: string
 }) {
 	return (
@@ -194,30 +197,32 @@ export function CardLayout({
 			    full 500px regardless of how wide the artwork wants to be. Left empty
 			    (not a placeholder box) when the artwork fails to resolve — the title
 			    and author block on the left are still a complete card on their own. */}
-			<div
-				style={{
-					position: 'absolute',
-					top: 0,
-					right: ARTWORK_MARGIN_RIGHT,
-					height: '100%',
-					width: ARTWORK_WIDTH,
-					display: 'flex',
-					alignItems: 'center',
-					justifyContent: 'flex-end',
-				}}
-			>
-				{artwork ? (
-					<img
-						src={artwork}
-						alt=""
-						style={{
-							maxWidth: ARTWORK_WIDTH,
-							maxHeight: ARTWORK_HEIGHT,
-							objectFit: 'contain',
-						}}
-					/>
-				) : null}
-			</div>
+			{artworkNode ?? (
+				<div
+					style={{
+						position: 'absolute',
+						top: 0,
+						right: ARTWORK_MARGIN_RIGHT,
+						height: '100%',
+						width: ARTWORK_WIDTH,
+						display: 'flex',
+						alignItems: 'center',
+						justifyContent: 'flex-end',
+					}}
+				>
+					{artwork ? (
+						<img
+							src={artwork}
+							alt=""
+							style={{
+								maxWidth: ARTWORK_WIDTH,
+								maxHeight: ARTWORK_HEIGHT,
+								objectFit: 'contain',
+							}}
+						/>
+					) : null}
+				</div>
+			)}
 		</div>
 	)
 }

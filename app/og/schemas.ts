@@ -21,10 +21,14 @@ export const pageParamsSchema = z.object({
 	url: displayUrl,
 })
 
+// Drawn covers that replace the banner artwork (see og/templates/stills).
+export const OG_PROJECT_STILLS = ['storybook-apollo-diff'] as const
+
 export const projectParamsSchema = z.object({
 	title,
 	url: displayUrl,
 	featuredImage: cloudinaryPublicId,
+	still: z.enum(OG_PROJECT_STILLS).optional(),
 })
 
 export type PageParams = z.infer<typeof pageParamsSchema>

@@ -1,6 +1,7 @@
 import * as React from 'react'
 
 import { Spacer } from '@/components/spacer'
+import { projectStills } from '@/components/projects/stills'
 import { H1, Text } from '@/components/typography'
 import ArrowLeftIcon from '@/assets/arrow-left-icon'
 import { ButtonLink } from '@/components/ui/button'
@@ -24,6 +25,7 @@ import { getRootRequestInfo, getSocialMetas } from '@/utils/seo'
 import { getSessionId } from '@/utils/session.server'
 import { getServerTimeHeader } from '@/utils/timing.server'
 
+import { type ProjectParams } from '@/og/schemas'
 import { getProjectSocialImage } from '@/og/social-images.server'
 
 import { type Route } from './+types/works.$slug'
@@ -31,6 +33,10 @@ import { type Route } from './+types/works.$slug'
 import { SiGithub } from '@icons-pack/react-simple-icons'
 import { ArrowSquareOutIcon } from '@phosphor-icons/react'
 import { data, useFetcher } from 'react-router'
+
+const OG_STILL_BY_SLUG: Record<string, ProjectParams['still']> = {
+	'fix-storybook-addon-apollo-client': 'storybook-apollo-diff',
+}
 
 export async function action({ params, request }: Route.ActionArgs) {
 	if (!params.slug) {
@@ -86,6 +92,7 @@ export const loader = async ({ request, params }: Route.LoaderArgs) => {
 		request,
 		title: page.frontmatter.title,
 		featuredImage: page.frontmatter.bannerSquareCloudinaryId,
+		still: OG_STILL_BY_SLUG[page.frontmatter.slug],
 	})
 
 	return data({ page, meta, socialImage }, { status: 200, headers })
@@ -241,6 +248,8 @@ export default function WorksSlug({ loaderData }: Route.ComponentProps) {
 				.filter(Boolean)
 		: []
 
+	const Still = projectStills[frontmatter.slug]
+
 	return (
 		<div className="relative grow overflow-x-clip">
 			<DotGrid
@@ -332,6 +341,12 @@ export default function WorksSlug({ loaderData }: Route.ComponentProps) {
 						</div>
 					</div>
 				</div>
+
+				{Still ? (
+					<figure className="mb-12 aspect-video overflow-hidden rounded-xl border border-(--border-primary) bg-(--surface-thumbnail) lg:mb-20">
+						<Still />
+					</figure>
+				) : null}
 
 				{/* ─── Content + Table of contents ─────────────────────────── */}
 				<div
